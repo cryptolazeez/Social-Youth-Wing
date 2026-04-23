@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Social Youth Wing | Year in Review 2026</title>
+<meta name="description" content="A decentralized network of youth leaders creating change across Uttar Pradesh through peer-to-peer skill sharing."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet"/>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" crossorigin="anonymous"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: #f4f1ec;
+    color: #1a1a1a;
+    font-family: 'Inter', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  ::selection { background: rgba(215,223,35,0.4); color: #1a1a1a; }
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: #1a1a1a; }
+  ::-webkit-scrollbar-thumb { background: #d7df23; border-radius: 2px; }
+
+  /* Progress sidebar */
+  #progress-nav {
+    position: fixed;
+    left: 28px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 900;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+  .pn-line {
+    width: 1px;
+    height: 60px;
+    background: rgba(255,255,255,0.15);
+    transition: background 0.5s;
+  }
+  .pn-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255,255,255,0.3);
+    background: transparent;
+    cursor: pointer;
+    transition: all 0.4s ease;
+    position: relative;
+  }
+  .pn-dot.active {
+    background: #d7df23;
+    border-color: #d7df23;
+    box-shadow: 0 0 12px rgba(215,223,35,0.5);
+  }
+  .pn-dot .pn-label {
+    position: absolute;
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+  }
+  .pn-dot:hover .pn-label, .pn-dot.active .pn-label { opacity: 1; color: #d7df23; }
+  @media(max-width:768px) { #progress-nav { display: none; } }
+
+  /* Topbar */
+  #topbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 800;
+    padding: 0 48px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: all 0.4s ease;
+  }
+  #topbar.dark { background: rgba(20,20,20,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(215,223,35,0.1); }
+  #topbar.light { background: rgba(244,241,236,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(0,0,0,0.06); }
+  .tb-logo { font-family: 'Playfair Display', serif; font-weight: 700; font-size: 15px; letter-spacing: 0.02em; text-decoration: none; }
+  .tb-cta {
+    font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 700;
+    letter-spacing: 0.12em; text-transform: uppercase; padding: 9px 24px;
+    border: 1.5px solid currentColor; border-radius: 2px;
+    text-decoration: none; transition: all 0.25s ease; cursor: pointer;
+  }
+
+  /* Torn edge SVG dividers */  
+  .torn-edge { display: block; line-height: 0; font-size: 0; overflow: hidden; }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(40px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  @keyframes float1 { 0%,100%{transform:translateY(0) rotate(-2deg)} 50%{transform:translateY(-18px) rotate(2deg)} }
+  @keyframes float2 { 0%,100%{transform:translateY(0) rotate(3deg)} 50%{transform:translateY(-24px) rotate(-1deg)} }
+  @keyframes float3 { 0%,100%{transform:translateY(0) rotate(-1deg)} 50%{transform:translateY(-12px) rotate(4deg)} }
+  @keyframes ticker { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+  @keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+  @keyframes scaleIn { from{transform:scale(0.85);opacity:0} to{transform:scale(1);opacity:1} }
+
+  .reveal { opacity: 0; transform: translateY(50px); transition: opacity 0.8s cubic-bezier(0.16,1,0.3,1), transform 0.8s cubic-bezier(0.16,1,0.3,1); }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.35s; }
+
+  /* Expand card */
+  .expand-body { overflow: hidden; transition: height 0.5s cubic-bezier(0.4,0,0.2,1); }
+
+  @media(max-width:900px) { #topbar { padding: 0 20px; } }
+  @media(prefers-reduced-motion:reduce) {
+    .reveal, .reveal.visible { transition: none; opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Topbar -->
+<div id="topbar" class="dark">
+  <a class="tb-logo" id="tb-logo" href="#" style="color:#f4f1ec">Social Youth Wing</a>
+  <a class="tb-cta" id="tb-cta" href="#join" onclick="smoothTo('#join',event)" style="color:#d7df23;border-color:#d7df23">Join the Network</a>
+</div>
+
+<!-- Progress Nav -->
+<nav id="progress-nav" aria-label="Section navigation">
+  <div class="pn-dot active" data-target="hero" onclick="smoothTo('#hero',event)">
+    <span class="pn-label">Home</span>
+  </div>
+  <div class="pn-line"></div>
+  <div class="pn-dot" data-target="s01" onclick="smoothTo('#s01',event)">
+    <span class="pn-label">01 Achieved</span>
+  </div>
+  <div class="pn-line"></div>
+  <div class="pn-dot" data-target="s02" onclick="smoothTo('#s02',event)">
+    <span class="pn-label">02 Skills</span>
+  </div>
+  <div class="pn-line"></div>
+  <div class="pn-dot" data-target="s03" onclick="smoothTo('#s03',event)">
+    <span class="pn-label">03 Vision</span>
+  </div>
+  <div class="pn-line"></div>
+  <div class="pn-dot" data-target="join" onclick="smoothTo('#join',event)">
+    <span class="pn-label">Join</span>
+  </div>
+</nav>
+
+<div id="root"></div>
+
+<!-- Data -->
+<script>
+window.SYW = {
+  cityCards: [
+    { city:'Lucknow', icon:'🏛', project:'Free Legal Aid Camps', desc:'Connecting legal professionals with low-income families across the city.', story:'Our Lucknow chapter organized 12 legal aid camps in 2026, partnering with local law college volunteers to provide free consultation to over 800 families. Cases ranged from property disputes to domestic rights issues.\n\nThrough peer networking, we connected retired judges with young law graduates, creating a mentorship loop that strengthened both groups. Legal volunteers reported sharper practical skills, while families received solutions they otherwise could not afford.\n\nThe project now runs monthly and has been adopted as a model by two neighboring districts.', impact:'800+ families served · 12 camps · 3 districts', quote:'"For the first time, I understood my rights. The young lawyers explained everything in simple Hindi." — Beneficiary, Lucknow' },
+    { city:'Varanasi', icon:'🎓', project:'Digital Literacy Drive', desc:'Teaching essential digital skills to artisans and weavers to access online markets.', story:'Varanasi is home to thousands of skilled weavers who struggle to access digital markets. Our chapter launched a 6-week digital literacy program, training artisans on smartphone usage, UPI payments, and how to list products on e-commerce platforms.\n\nOver 300 artisans completed the program, with 180 successfully opening their first online storefronts. Average income increased by 40% within three months.\n\nIT volunteers also learned from artisans about traditional craft techniques, forging deep cross-community bonds.', impact:'300 artisans trained · 180 storefronts launched · 40% income growth', quote:'"I sold my first saree to someone in Mumbai without ever leaving my workshop." — Weaver, Varanasi' },
+    { city:'Agra', icon:'🏥', project:'Mobile Health Camps', desc:'Monthly health screenings reaching underserved neighborhoods near heritage zones.', story:'The neighborhoods surrounding Agra\'s monuments are densely populated but medically underserved. Our healthcare volunteers run monthly camps providing basic screenings, medicine distribution, and health education.\n\nIn 2026, we conducted 18 camps serving over 2,400 residents. Particular focus was placed on maternal health, with 340 pregnant women receiving prenatal checkups.\n\nResidents who attended camps were trained as "health ambassadors" to conduct basic screenings themselves, multiplying our reach.', impact:'2,400+ patients seen · 18 camps · 340 maternal consultations', quote:'"The health ambassador training made me feel like I could actually help my neighbours." — Volunteer, Agra' },
+    { city:'Kanpur', icon:'⚙', project:'Vocational Skill Exchange', desc:'Connecting industrial workers with retraining pathways for emerging sectors.', story:'Kanpur\'s industrial decline left thousands of workers with outdated skills. Our chapter built a skill exchange platform connecting workers with training in solar panel installation, EV servicing, and computer-aided design.\n\nOver 450 workers completed cross-skilling modules in 2026. Trainers were sourced entirely from our volunteer network — renewable energy engineers and automotive technicians gave their time freely.\n\nThe program created new income streams for 280 workers now offering services in sectors they had no exposure to a year ago.', impact:'450 workers retrained · 280 new livelihoods · 6 new skill tracks', quote:'"I was a leather factory worker. Now I install solar panels and earn more than before." — Participant, Kanpur' },
+    { city:'Prayagraj', icon:'🌾', project:'Farmer Digital Connect', desc:'Linking smallholder farmers with soil testing, crop pricing, and market data.', story:'Small farmers in Prayagraj\'s surrounding villages often plant crops without reliable soil data or market intelligence. Our agri-tech volunteers built a WhatsApp-based information service delivering daily mandi prices, weather alerts, and soil advisory content.\n\nOver 1,200 farmers subscribed within the first four months. Soil testing camps covered 800 land parcels and farmers who adopted recommended crop changes reported 25% yield improvements.\n\nThe project is now being explored as a template for scale to other districts.', impact:'1,200 farmers reached · 800 soil tests · 25% avg yield improvement', quote:'"Now I check prices before I go to market. I have not been cheated since I joined." — Farmer, Prayagraj' },
+    { city:'Meerut', icon:'🎨', project:'Youth Arts & Mental Health', desc:'Using creative expression to support mental wellness among urban youth.', story:'Meerut\'s youth face high academic pressure and limited mental health resources. Our chapter partnered professional counsellors with local artists to run fortnightly workshops combining art therapy, open dialogue, and peer support.\n\nOver 600 young people participated in 2026 across school, college, and community settings. Participants expressed distress through creative work before verbal discussion — a format that lowers entry barriers for first-time help-seekers.\n\nThe program trained 40 peer counsellors who now facilitate sessions independently, building a sustainable youth-run support network.', impact:'600 youth reached · 40 peer counsellors trained · 24 workshops', quote:'"I did not know how to talk about feeling lost. Drawing it first made it easier." — Participant, Meerut' }
+  ],
+  occupations: [
+    {icon:'🏥',title:'Healthcare Workers',offer:'Health camps, first-aid training, maternal health guidance, medicine drives.'},
+    {icon:'📚',title:'Education Providers',offer:'Tutoring, digital literacy, exam prep, adult education, career counselling.'},
+    {icon:'⚖',title:'Legal Advisors',offer:'Free consultations, legal awareness drives, document assistance, rights education.'},
+    {icon:'⚙',title:'Technicians',offer:'Appliance repair workshops, skill training in EVs, solar, and industrial maintenance.'},
+    {icon:'🌾',title:'Farmers & Agri Experts',offer:'Soil testing, crop advisory, market linkages, organic farming workshops.'},
+    {icon:'💻',title:'IT Professionals',offer:'Digital skilling, app building, cybersecurity awareness, government portal navigation.'},
+    {icon:'🎨',title:'Artists & Creatives',offer:'Art therapy, cultural programmes, youth engagement, design skills training.'},
+    {icon:'💼',title:'Entrepreneurs',offer:'Business mentoring, startup guidance, micro-lending circles, market access.'},
+    {icon:'🏛',title:'Government Employees',offer:'Scheme awareness, form-filling assistance, entitlement navigation, policy translation.'}
+  ],
+  milestones: [
+    {year:'2026',label:'Foundation registered in Uttar Pradesh',done:true},
+    {year:'2026',label:'First 10 cities covered — network launched',done:true},
+    {year:'2027',label:'50 cities · 50,000 beneficiaries reached',done:false},
+    {year:'2028',label:'All 75 UP districts with active chapters',done:false},
+    {year:'2030',label:'10,000 volunteers · 1 million lives impacted',done:false}
+  ]
+};
+
+function smoothTo(href, e) {
+  if(e) e.preventDefault();
+  const el = document.querySelector(href);
+  if(el) window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - 60, behavior:'smooth'});
+}
+window.smoothTo = smoothTo;
+</script>
+
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+// ── Hooks ───────────────────────────────────────────────────────────────────
+function useInView(ref, threshold=0.15) {
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const obs = new IntersectionObserver(([e]) => {
+      if(e.isIntersecting){ setSeen(true); obs.disconnect(); }
+    }, {threshold});
+    if(ref.current) obs.observe(ref.current);
+    return () => obs.disconnect();
+  }, []);
+  return seen;
+}
+
+function useCounter(target, active, duration=2000) {
+  const [val, setVal] = useState(0);
+  useEffect(() => {
+    if(!active) return;
+    let start = null;
+    const step = ts => {
+      if(!start) start = ts;
+      const p = Math.min((ts - start) / duration, 1);
+      const ease = 1 - Math.pow(1 - p, 4);
+      setVal(Math.round(ease * target));
+      if(p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }, [active, target]);
+  return val;
+}
+
+// ── Torn Edge Dividers ──────────────────────────────────────────────────────
+function TornDark({from, to}) {
+  return (
+    <div style={{background:from, lineHeight:0, fontSize:0, display:'block', marginBottom:-2}}>
+      <svg viewBox="0 0 1440 110" preserveAspectRatio="none" style={{display:'block',width:'100%',height:110}}>
+        <path d="M0,60 L30,52 L70,65 L110,48 L155,68 L200,50 L250,63 L295,44 L340,62 L390,46 L435,67 L480,51 L530,64 L575,46 L620,60 L665,44 L710,66 L755,50 L800,63 L845,47 L890,62 L935,44 L980,60 L1025,48 L1070,65 L1115,49 L1160,63 L1205,45 L1250,61 L1295,47 L1340,64 L1385,50 L1440,58 L1440,110 L0,110 Z" fill={to}/>
+      </svg>
+    </div>
+  );
+}
+
+function TornLight({from, to}) {
+  return (
+    <div style={{background:from, lineHeight:0, fontSize:0, display:'block', marginBottom:-2}}>
+      <svg viewBox="0 0 1440 110" preserveAspectRatio="none" style={{display:'block',width:'100%',height:110}}>
+        <path d="M0,50 L40,62 L85,44 L130,60 L175,46 L220,65 L265,49 L310,62 L355,44 L400,60 L445,48 L490,64 L535,46 L580,62 L625,44 L670,58 L715,46 L760,65 L805,49 L850,62 L895,44 L940,60 L985,48 L1030,66 L1075,50 L1120,62 L1165,44 L1210,60 L1255,48 L1300,65 L1345,49 L1390,58 L1440,52 L1440,110 L0,110 Z" fill={to}/>
+      </svg>
+    </div>
+  );
+}
+
+// ── Photo Fragment (torn-edge image clip) ───────────────────────────────────
+function PhotoFragment({src, alt, style={}, clipId, dark=false}) {
+  const [loaded, setLoaded] = useState(false);
+  return (
+    <div style={{
+      position:'relative',
+      overflow:'hidden',
+      boxShadow: dark ? '0 32px 80px rgba(0,0,0,0.6)' : '0 24px 60px rgba(0,0,0,0.25)',
+      ...style,
+    }}>
+      <img
+        src={src} alt={alt}
+        onLoad={() => setLoaded(true)}
+        style={{
+          width:'100%', height:'100%', objectFit:'cover', objectPosition:'center',
+          display:'block', opacity: loaded ? 1 : 0,
+          transition: 'opacity 0.8s ease',
+        }}
+      />
+      {!loaded && (
+        <div style={{
+          position:'absolute', inset:0,
+          background: dark
+            ? 'linear-gradient(135deg, rgba(215,223,35,0.08) 0%, rgba(255,255,255,0.04) 100%)'
+            : 'linear-gradient(135deg, rgba(30,58,95,0.08) 0%, rgba(0,0,0,0.04) 100%)',
+          display:'flex', alignItems:'center', justifyContent:'center',
+        }}>
+          <div style={{
+            width:40, height:40, border:'2px solid',
+            borderColor: dark ? 'rgba(215,223,35,0.3)' : 'rgba(30,58,95,0.2)',
+            borderTopColor: dark ? '#d7df23' : '#1E3A5F',
+            borderRadius:'50%',
+            animation:'spin 0.8s linear infinite',
+          }}/>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── Hero Section ────────────────────────────────────────────────────────────
+function Hero() {
+  const [scrollY, setScrollY] = useState(0);
+  useEffect(() => {
+    const onScroll = () => setScrollY(window.scrollY);
+    window.addEventListener('scroll', onScroll, {passive:true});
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const questions = [
+    {n:'01', label:'What have our city members achieved?', href:'#s01'},
+    {n:'02', label:'How does skill-sharing empower communities?', href:'#s02'},
+    {n:'03', label:'What impact will we create together?', href:'#s03'},
+  ];
+
+  return (
+    <section id="hero" style={{
+      position:'relative', minHeight:'100vh',
+      background:'#1a1918',
+      overflow:'hidden', paddingTop:60,
+      display:'flex', flexDirection:'column',
+    }}>
+
+      {/* Grain texture overlay */}
+      <div style={{
+        position:'absolute', inset:0, zIndex:1, pointerEvents:'none',
+        backgroundImage:'url("data:image/svg+xml,%3Csvg viewBox=\'0 0 256 256\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cfilter id=\'n\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.9\' numOctaves=\'4\' stitchTiles=\'stitch\'/%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23n)\' opacity=\'0.04\'/%3E%3C/svg%3E")',
+        opacity:0.6,
+      }}/>
+
+      {/* Floating photo fragments */}
+      <div style={{position:'absolute', inset:0, zIndex:2, pointerEvents:'none', overflow:'hidden'}}>
+        {/* Top-right fragment */}
+        <div style={{
+          position:'absolute', top:-20, right:'5%',
+          width:260, height:320,
+          transform: `translateY(${scrollY * 0.15}px) rotate(6deg)`,
+          animation:'float1 12s ease-in-out infinite',
+          clipPath:'polygon(8% 0%, 94% 2%, 100% 8%, 98% 92%, 91% 100%, 5% 97%, 0% 91%, 2% 6%)',
+        }}>
+          <PhotoFragment
+            src="uploads/A_photorealistic_candid_202604191644.png"
+            alt="Youth volunteers"
+            dark={true}
+            style={{width:'100%', height:'100%', borderRadius:4}}
+          />
+          <div style={{position:'absolute', inset:0, background:'linear-gradient(135deg, rgba(215,223,35,0.12), transparent 60%)'}}/>
+        </div>
+
+        {/* Bottom-left fragment */}
+        <div style={{
+          position:'absolute', bottom:'8%', left:'3%',
+          width:200, height:240,
+          transform: `translateY(${scrollY * -0.1}px) rotate(-4deg)`,
+          animation:'float2 15s ease-in-out infinite',
+          clipPath:'polygon(4% 2%, 96% 0%, 100% 94%, 93% 100%, 2% 98%, 0% 5%)',
+        }}>
+          <PhotoFragment
+            src="uploads/A_realistic_photograph_202604191637.png"
+            alt="Community skill sharing"
+            dark={true}
+            style={{width:'100%', height:'100%', borderRadius:4}}
+          />
+          <div style={{position:'absolute', inset:0, background:'linear-gradient(to top, rgba(26,25,24,0.6), transparent)'}}/>
+        </div>
+
+        {/* Mid-right fragment */}
+        <div style={{
+          position:'absolute', top:'40%', right:'18%',
+          width:140, height:160,
+          transform: `translateY(${scrollY * 0.08}px) rotate(2deg)`,
+          animation:'float3 18s ease-in-out infinite',
+          clipPath:'polygon(6% 0%, 95% 3%, 100% 94%, 88% 100%, 4% 96%, 0% 3%)',
+        }}>
+          <PhotoFragment
+            src="uploads/Photorealistic_image_of_202604191721.png"
+            alt="Community service"
+            dark={true}
+            style={{width:'100%', height:'100%', borderRadius:4}}
+          />
+        </div>
+      </div>
+
+      {/* Main content */}
+      <div style={{
+        position:'relative', zIndex:3,
+        flex:1, display:'flex', flexDirection:'column', justifyContent:'center',
+        maxWidth:1200, margin:'0 auto', width:'100%',
+        padding:'80px 80px 60px 100px',
+      }}>
+        {/* Eyebrow */}
+        <div style={{
+          display:'inline-flex', alignItems:'center', gap:10,
+          marginBottom:40,
+          animation:'fadeUp 1s ease both 0.1s',
+        }}>
+          <div style={{width:24, height:1, background:'#d7df23'}}/>
+          <span style={{
+            fontFamily:'Inter', fontSize:11, fontWeight:700,
+            letterSpacing:'0.2em', textTransform:'uppercase', color:'#d7df23',
+          }}>
+            Uttar Pradesh · Youth-Led Network · Est. 2026
+          </span>
+        </div>
+
+        {/* Headline */}
+        <h1 style={{
+          fontFamily:'Playfair Display, serif',
+          fontWeight:900,
+          fontSize:'clamp(52px, 9vw, 128px)',
+          lineHeight:0.92,
+          color:'#f4f1ec',
+          marginBottom:48,
+          letterSpacing:'-0.03em',
+          animation:'fadeUp 1s ease both 0.25s',
+        }}>
+          Empowering<br/>
+          <em style={{color:'#d7df23', fontStyle:'italic'}}>Uttar Pradesh,</em><br/>
+          One City at a Time.
+        </h1>
+
+        {/* Sub + nav grid */}
+        <div style={{
+          display:'grid', gridTemplateColumns:'1fr 1fr',
+          gap:64, alignItems:'start', maxWidth:900,
+          animation:'fadeUp 1s ease both 0.4s',
+        }}>
+          <p style={{
+            fontFamily:'Inter', fontSize:'clamp(16px, 1.6vw, 20px)',
+            color:'rgba(244,241,236,0.65)', lineHeight:1.75,
+          }}>
+            A decentralized network of youth leaders creating change in every city, town, and village — through peer-to-peer skill sharing and community-led action.
+          </p>
+          <div>
+            <p style={{fontFamily:'Inter', fontSize:10, fontWeight:700, letterSpacing:'0.2em', textTransform:'uppercase', color:'rgba(244,241,236,0.3)', marginBottom:20}}>
+              Explore Three Questions
+            </p>
+            <div style={{display:'flex', flexDirection:'column', gap:0}}>
+              {questions.map((q, i) => (
+                <a key={i} href={q.href} onClick={e => window.smoothTo(q.href, e)} style={{
+                  display:'flex', alignItems:'center', gap:20,
+                  padding:'18px 0', textDecoration:'none',
+                  borderBottom:`1px solid rgba(244,241,236,0.1)`,
+                  transition:'all 0.3s ease',
+                  group:'true',
+                }}
+                onMouseEnter={e => {
+                  e.currentTarget.style.paddingLeft = '12px';
+                  e.currentTarget.style.borderBottomColor = '#d7df23';
+                  e.currentTarget.querySelector('.qn').style.color = '#d7df23';
+                  e.currentTarget.querySelector('.ql').style.color = '#f4f1ec';
+                }}
+                onMouseLeave={e => {
+                  e.currentTarget.style.paddingLeft = '0px';
+                  e.currentTarget.style.borderBottomColor = 'rgba(244,241,236,0.1)';
+                  e.currentTarget.querySelector('.qn').style.color = 'rgba(215,223,35,0.5)';
+                  e.currentTarget.querySelector('.ql').style.color = 'rgba(244,241,236,0.6)';
+                }}
+                >
+                  <span className="qn" style={{fontFamily:'Playfair Display', fontWeight:900, fontSize:22, color:'rgba(215,223,35,0.5)', lineHeight:1, transition:'color 0.3s', minWidth:28}}>{q.n}</span>
+                  <span className="ql" style={{fontFamily:'Inter', fontSize:13, fontWeight:500, color:'rgba(244,241,236,0.6)', lineHeight:1.4, flex:1, transition:'color 0.3s'}}>{q.label}</span>
+                  <span style={{color:'rgba(215,223,35,0.4)', fontSize:16}}>→</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Scroll indicator */}
+      <div style={{
+        position:'relative', zIndex:3, padding:'0 0 36px 100px',
+        display:'flex', alignItems:'center', gap:12,
+        animation:'fadeIn 1s ease both 0.9s',
+      }}>
+        <div style={{width:1, height:40, background:'rgba(215,223,35,0.4)'}}/>
+        <span style={{fontFamily:'Inter', fontSize:10, fontWeight:700, letterSpacing:'0.2em', textTransform:'uppercase', color:'rgba(244,241,236,0.35)'}}>Scroll to Begin</span>
+      </div>
+    </section>
+  );
+}
+
+// ── Stats Bar ───────────────────────────────────────────────────────────────
+function StatsBar() {
+  const ref = useRef();
+  const active = useInView(ref, 0.3);
+  const stats = [
+    {n:50, suf:'+', label:'Cities'},
+    {n:1000, suf:'+', label:'Volunteers'},
+    {n:200, suf:'+', label:'Projects'},
+    {n:50000, suf:'+', label:'Lives Impacted'},
+  ];
+
+  function Num({target, suf}) {
+    const v = useCounter(target, active);
+    return <span>{v >= 1000 ? Math.round(v/1000)+'K' : v}{suf}</span>;
+  }
+
+  return (
+    <div ref={ref} style={{background:'#d7df23', padding:'56px 80px'}}>
+      <div style={{maxWidth:1200, margin:'0 auto', display:'grid', gridTemplateColumns:'repeat(4,1fr)', gap:40}}>
+        {stats.map((s, i) => (
+          <div key={i} style={{textAlign:'center'}}>
+            <div style={{fontFamily:'Playfair Display', fontWeight:900, fontSize:'clamp(44px,5vw,72px)', color:'#1a1918', lineHeight:1, letterSpacing:'-0.04em', marginBottom:8}}>
+              <Num target={s.n} suf={s.suf}/>
+            </div>
+            <div style={{fontFamily:'Inter', fontSize:11, fontWeight:700, letterSpacing:'0.2em', textTransform:'uppercase', color:'rgba(26,25,24,0.55)'}}>{s.label}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ── Section 01 ──────────────────────────────────────────────────────────────
+function Section01() {
+  const ref = useRef();
+  const seen = useInView(ref, 0.05);
+  const [expanded, setExpanded] = useState(null);
+  const cards = window.SYW.cityCards;
+
+  return (
+    <section id="s01" ref={ref} style={{background:'#212224', position:'relative', paddingBottom:0}}>
+      {/* Chapter intro */}
+      <div style={{maxWidth:1200, margin:'0 auto', padding:'100px 80px 80px'}}>
+        <div style={{display:'flex', alignItems:'flex-start', gap:80, flexWrap:'wrap'}}>
+          <div style={{flexShrink:0}}>
+            <div style={{fontFamily:'Playfair Display', fontWeight:900, fontSize:'clamp(120px, 18vw, 220px)', color:'rgba(215,223,35,0.1)', lineHeight:1, letterSpacing:'-0.06em', marginTop:-20}}>01</div>
+          </div>
+          <div style={{flex:1, minWidth:320, paddingTop:20}}>
+            <div className={`reveal${seen?' visible':''}`} style={{fontFamily:'Inter', fontSize:11, fontWeight:700, letterSpacing:'0.2em', textTransform:'uppercase', color:'#d7df23', marginBottom:20}}>Question 01</div>
+            <h2 className={`reveal reveal-delay-1${seen?' visible':''}`} style={{fontFamily:'Playfair Display', fontWeight:900, fontSize:'clamp(36px,5vw,64px)', color:'#f4f1ec', lineHeight:1.1, letterSpacing:'-0.02em', marginBottom:32}}>
+              What have our city members achieved?
+            </h2>
+            <p className={`reveal reveal-delay-2${seen?' visible':''}`} style={{fontFamily:'Inter', fontSize:'clamp(16px,1.6vw,19px)', color:'rgba(244,241,236,0.6)', lineHeight:1.8, maxWidth:540}}>
+              Each city operates with full autonomy. Local leaders identify needs, mobilize volunteers, and deliver solutions — then share what works with the wider network.
+            </p>
+          </div>
+        </div>
+
+        {/* Pull quote */}
+        <blockquote className={`reveal reveal-delay-3${seen?' visible':''}`} style={{
+          margin:'80px 0', padding:'48px 56px',
+          borderLeft:'4px solid #d7df23',
+          background:'rgba(215,223,35,0.04)',
+        }}>
+          <p style={{fontFamily:'Playfair Display', fontStyle:'italic', fontSize:'clamp(22px,3vw,38px)', color:'#f4f1ec', lineHeight:1.45, marginBottom:24}}>
+            "The foundation does not belong to any one person. It belongs to every city, every volunteer, every community it touches."
+          </p>
+          <cite style={{fontFamily:'Inter', fontSize:12, fontWeight:700, letterSpacing:'0.15em', textTransform:'uppercase', color:'#d7df23', fontStyle:'normal'}}>The Social Youth Wing Network</cite>
+        </blockquote>
+
+        {/* City cards grid */}
+        <div style={{display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(340px,1fr))', gap:2}}>
+          {cards.map((c, i) => <CityCard key={i} {...c} index={i} seen={seen} expanded={expanded===i} onToggle={() => setExpanded(expanded===i?null:i)}/>)}
+        </div>
+      </div>
+
+      {/* Photo strip */}
+      <div style={{padding:'0 80px 100px', maxWidth:1200, margin:'0 auto'}}>
+        <div style={{fontFamily:'Inter', fontSize:10, fontWeight:700, letterSpacing:'0.2em', textTransform:'uppercase', color:'rgba(244,241,236,0.25)', marginBottom:24}}>In the Field</div>
+        <div style={{display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(200px,1fr))', gap:4}}>
+          {[
+            {src:'uploads/Lifelike_image_of_202604191729.png', alt:'Winter drives', h:300},
+            {src:'uploads/Lifelike_image_of_202604191729 (1).png', alt:'Blanket distribution', h:260},
+            {src:'uploads/Photorealistic_image_of_202604191721.png', alt:'Food drives', h:300},
+            {src:'uploads/Photorealistic_scene_of_202604191727.png', alt:'Community clean-up', h:260},
+            {src:'uploads/Photorealistic_scene_of_202604191740.png', alt:'Water service', h:300},
+            {src:'uploads/Realistic_image_of_202604191742.png', alt:'Flood relief', h:260},
+            {src:'uploads/Realistic_image_of_202604191742 (1).png', alt:'Relief supplies', h:300},
+          ].map((p, i) => <StripPhoto key={i} {...p} seen={seen} index={i}/>)}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function CityCard({city, icon, project, desc, story, impact, quote, index, seen, expanded, onToggle}) {
+  const bodyRef = useRef();
+  const [height, setHeight] = useState(0);
+  useEffect(() => {
+    if(bodyRef.current) setHeight(expanded ? bodyRef.current.scrollHeight : 0);
+  }, [expanded]);
+
+  return (
+    <div
+      className={`reveal${seen?' visible':''}`}
+      style={{
+        background: expanded ? 'rgba(215,223,35,0.07)' : 'rgba(244,241,236,0.04)',
+        border:'1px solid rgba(244,241,236,0.08)',
+        padding:'36px',
+        transitionDelay:`${0.05 * index}s`,
+        transition:'background 0.3s ease, transform 0.4s ease',
+        cursor:'pointer',
+      }}
+      onMouseEnter={e => { if(!expanded) e.currentTarget.style.background='rgba(244,241,236,0.07)'; }}
+      onMouseLeave={e => { if(!expanded) e.currentTarget.style.background='rgba(244,241,236,0.04)'; }}
+    >
+      <div style={{display:'flex', alignItems:'center', gap:14, marginBottom:16}}>
+        <span style={{fontSize:24}}>{icon}</span>
+        <div>
+          <div style={{fontFamily:'Inter', fontSize:10, fontWeight:700, letterSpacing:'0.15em', textTransform:'uppercase', color:'#d7df23', marginBottom:4}}>{city}</div>
+          <h3 style={{fontFamily:'Space Grotesk', fontWeight:700, fontSize:17, color:'#f4f1ec', lineHeight:1.3}}>{project}</h3>
+        </div>
+      </div>
+      <p style={{fontFamily:'Inter', fontSize:13, color:'rgba(244,241,236,0.5)', lineHeight:1.7, marginBottom:20}}>{desc}</p>
+      <div ref={bodyRef} className="expand-body" style={{height}}>
+        <div style={{borderTop:'1px solid rgba(215,223,35,0.2)', paddingTop:20}}>
+          {story.split('\n\n').map((p, i) => (
+            <p key={i} style={{fontFamily:'Inter', fontSize:13, color:'rgba(244,241,236,0.7)', lineHeight:1.75, marginBottom:16}}>{p}</p>
+          ))}
+          <div style={{background:'rgba(215,223,35,0.12)', borderLeft:'3px solid #d7df23', padding:'12px 16px', marginBottom:16}}>
+            <span style={{fontFamily:'Inter', fontSize:12, fontWeight:600, color:'#d7df23', letterSpacing:'0.05em'}}>{impact}</span>
+          </div>
+          <blockquote style={{fontFamily:'Playfair Display', fontStyle:'italic', fontSize:14, color:'rgba(244,241,236,0.6)', lineHeight:1.7, paddingLeft:16, borderLeft:'2px solid rgba(215,223,35,0.4)'}}>{quote}</blockquote>
+        </div>
+      </div>
+      <button onClick={onToggle} style={{
+        marginTop:16, background:'none', border:'none', cursor:'pointer', padding:0,
+        fontFamily:'Inter', fontSize:10, fontWeight:700, letterSpacing:'0.15em', textTransform:'uppercase',
+        color: expanded ? 'rgba(244,241,236,0.3)' : '#d7df23',
+        display:'flex', alignItems:'center', gap:6, transition:'color 0.2s',
+      }}>
+        {expanded ? '↑  Show Less' : '↓  Read the Story'}
+      </button>
+    </div>
+  );
+}
+
+function StripPhoto({src, alt, h, seen, index}) {
+  const [hov, setHov] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  return (
+    <div
+      className={`reveal${seen?' visible':''}`}
+      style={{height:h, overflow:'hidden', position:'relative', cursor:'default', transitionDelay:`${0.05*index}s`}}
+      onMouseEnter={() => setHov(true)} onMouseLeave={() => setHov(false)}
+    >
+      <img src={src} alt={alt} onLoad={() => setLoaded(true)} style={{
+        width:'100%', height:'100%', objectFit:'cover', objectPosition:'center',
+        display:'block', opacity: loaded ? 1 : 0,
+        transform: hov ? 'scale(1.05)' : 'scale(1)',
+        transition:'opacity 0.5s ease, transform 0.7s ease',
+      }}/>
+      {!loaded && <div style={{position:'absolute', inset:0, background:'rgba(255,255,255,0.03)'}}/>}
+      <div style={{
+        position:'absolute', inset:0,
+        background: hov ? 'rgba(215,223,35,0.15)' : 'rgba(0,0,0,0.3)',
+        transition:'background 0.4s ease',
+        display:'flex', alignItems:'flex-end', padding:12,
+      }}>
+        <span style={{fontFamily:'Inter', fontSize:10, fontWeight:600, color:'rgba(255,255,255,0.9)', letterSpacing:'0.1em', textTransform:'uppercase', opacity:hov?1:0, transition:'opacity 0.3s'}}>{alt}</span>
+      </div>
+    </div>
+  );
+}
+
+// ── Section 02 ──────────────────────────────────────────────────────────────
+function Section02() {
+  const ref = useRef();
+  const seen = useInView(ref, 0.05);
+  const occs = window.SYW.occupations;
+
+  return (
+    <section id="s02" ref={ref} style={{background:'#f4f1ec', position:'relative', paddingBottom:0}}>
+      <div style={{maxWidth:1200, margin:'0 auto', padding:'100px 80px 80px'}}>
+        <div style={{display:'flex', alignItems:'flex-start', gap:60, flexWrap:'wrap', marginBottom:80}}>
+          <div style={{flexShrink:0}}>
+            <div style={{fontFamily:'Playfair Display', fontWeight:900, fontSize:'clamp(120px,18vw,220px)', color:'rgba(26,25,24,0.06)', lineHeight:1, letterSpacing:'-0.06em', marginTop:-20}}>02</div>
+          </div>
+          <div style={{flex:1, minWidth:320, paddingTop:20}}>
+            <div className={`reveal${seen?' visible':''}`} style={{fontFamily:'Inter', fontSize:11, fontWeight:700, letterSpacing:'0.2em', textTransform:'uppercase', color:'#1E3A5F', marginBottom:20}}>Question 02</div>
+            <h2 className={`reveal reveal-delay-1${seen?' visible':''}`} style={{fontFamily:'Playfair Display', fontWeight:900, fontSize:'clamp(36px,5vw,64px)', color:'#1a1918', lineHeight:1.1, letterSpacing:'-0.02em', marginBottom:32}}>
+              How does skill-sharing<br/>
+              <em style={{fontStyle:'italic'}}>empower communities?</em>
+            </h2>
+          </div>
+        </div>
+
+        {/* Two-column editorial layout */}
+        <div style={{display:'grid', gridTemplateColumns:'1fr 1fr', gap:80, marginBottom:80, flexWrap:'wrap'}}>
+          <div>
+            <p className={`reveal${seen?' visible':''}`} style={{fontFamily:'Inter', fontSize:'clamp(16px,1.5vw,19px)', color:'rgba(26,25,24,0.65)', lineHeight:1.8, marginBottom:32}}>
+              Every member brings a skill. Every member needs one. Our peer-to-peer model turns this exchange into community resilience — professionals from all walks of life contribute what they know and gain what they need.
+            </p>
+            {/* Skill flow */}
+            <div className={`reveal reveal-delay-1${seen?' visible':''}`} style={{background:'#1a1918', padding:36}}>
+              <div style={{fontFamily:'Inter', fontSize:10, fontWeight:700, letterSpacing:'0.18em', textTransform:'uppercase', color:'rgba(244,241,236,0.3)', marginBottom:20}}>Skills flow freely</div>
+              <div style={{display:'flex', flexWrap:'wrap', gap:8, alignItems:'center'}}>
+                {['Healthcare','Education','Legal','Technical','Agriculture','Digital','Arts'].map((item, i, arr) => (
+                  <React.Fragment key={i}>
+                    <span style={{
+                      background:'transparent', color:'#f4f1ec',
+                      border:'1px solid rgba(244,241,236,0.2)',
+                      padding:'8px 18px',
+                      fontFamily:'Inter', fontSize:12, fontWeight:500,
+                      cursor:'default', transition:'all 0.2s ease',
+                    }}
+                    onMouseEnter={e => { e.currentTarget.style.background='#d7df23'; e.currentTarget.style.color='#1a1918'; e.currentTarget.style.borderColor='#d7df23'; }}
+                    onMouseLeave={e => { e.currentTarget.style.background='transparent'; e.currentTarget.style.color='#f4f1ec'; e.currentTarget.style.borderColor='rgba(244,241,236,0.2)'; }}
+                    >{item}</span>
+                    {i < arr.length-1 && <span style={{color:'rgba(215,223,35,0.5)', fontSize:14}}>⇄</span>}
+                  </React.Fragment>
+                ))}
+              </div>
+            </div>
+          </div>
+          <div className={`reveal reveal-delay-2${seen?' visible':''}`}>
+            <PhotoFragment
+              src="uploads/A_realistic_photograph_202604191637.png"
+              alt="Youth teaching in community"
+              dark={false}
+              style={{width:'100%', height:400, borderRadius:0}}
+            />
+          </div>
+        </div>
+
+        {/* Occupation grid */}
+        <div style={{display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(220px,1fr))', gap:2}}>
+          {occs.map((o, i) => (
+            <div key={i}
+              className={`reveal${seen?' visible':''}`}
+              style={{
+                background:'#fff', border:'1px solid #ebebeb', padding:'32px 28px',
+                transitionDelay:`${0.04*i}s`, transition:'all 0.35s ease',
+              }}
+              onMouseEnter={e => { e.currentTarget.style.background='#1a1918'; e.currentTarget.querySelectorAll('h3,p').forEach(el => el.style.color=el.tagName==='H3'?'#f4f1ec':'rgba(244,241,236,0.55)'); }}
+              onMouseLeave={e => { e.currentTarget.style.background='#fff'; e.currentTarget.querySelectorAll('h3,p').forEach(el => el.style.color=el.tagName==='H3'?'#1a1918':'#6B7280'); }}
+            >
+              <div style={{fontSize:26, marginBottom:14}}>{o.icon}</div>
+              <h3 style={{fontFamily:'Space Grotesk', fontWeight:700, fontSize:15, color:'#1a1918', marginBottom:8, transition:'color 0.3s'}}>{o.title}</h3>
+              <p style={{fontFamily:'Inter', fontSize:12, color:'#6B7280', lineHeight:1.65, margin:0, transition:'color 0.3s'}}>{o.offer}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ── Section 03 ──────────────────────────────────────────────────────────────
+function Section03() {
+  const ref = useRef();
+  const seen = useInView(ref, 0.05);
+  const milestones = window.SYW.milestones;
+  const lessons = [
+    {title:'Local knowledge is power', body:'City members understand their communities best. Top-down solutions fail; peer-led ones stick.'},
+    {title:'Skills multiply impact', body:'A doctor + teacher + technician together create complete solutions no single professional can.'},
+    {title:'Trust beats hierarchy', body:'Our decentralized model moves faster than any centralized structure because trust is built locally.'},
+    {title:'Youth energy is unstoppable', body:'When young people are empowered with tools and trust, they consistently exceed all expectations.'},
+  ];
+
+  return (
+    <section id="s03" ref={ref} style={{background:'#212224', position:'relative', paddingBottom:0}}>
+      <div style={{maxWidth:1200, margin:'0 auto', padding:'100px 80px 80px'}}>
+        <div style={{display:'flex', alignItems:'flex-start', gap:60, flexWrap:'wrap', marginBottom:80}}>
+          <div style={{flexShrink:0}}>
+            <div style={{fontFamily:'Playfair Display', fontWeight:900, fontSize:'clamp(120px,18vw,220px)', color:'rgba(215,223,35,0.06)', lineHeight:1, letterSpacing:'-0.06em', marginTop:-20}}>03</div>
+          </div>
+          <div style={{flex:1, minWidth:320, paddingTop:20}}>
+            <div className={`reveal${seen?' visible':''}`} style={{fontFamily:'Inter', fontSize:11, fontWeight:700, letterSpacing:'0.2em', textTransform:'uppercase', color:'#d7df23', marginBottom:20}}>Question 03</div>
+            <h2 className={`reveal reveal-delay-1${seen?' visible':''}`} style={{fontFamily:'Playfair Display', fontWeight:900, fontSize:'clamp(36px,5vw,64px)', color:'#f4f1ec', lineHeight:1.1, letterSpacing:'-0.02em', marginBottom:32}}>
+              What impact will we<br/>
+              <em style={{fontStyle:'italic', color:'#d7df23'}}>create together?</em>
+            </h2>
+          </div>
+        </div>
+
+        {/* Timeline + photo */}
+        <div style={{display:'grid', gridTemplateColumns:'1fr 1fr', gap:80, marginBottom:80, alignItems:'start'}}>
+          <div>
+            <div className={`reveal${seen?' visible':''}`} style={{fontFamily:'Inter', fontSize:10, fontWeight:700, letterSpacing:'0.18em', textTransform:'uppercase', color:'rgba(215,223,35,0.5)', marginBottom:36}}>Our Milestones</div>
+            {milestones.map((m, i) => (
+              <div key={i} className={`reveal${seen?' visible':''}`} style={{display:'flex', gap:20, transitionDelay:`${0.1*i}s`, marginBottom:0}}>
+                <div style={{display:'flex', flexDirection:'column', alignItems:'center', flexShrink:0}}>
+                  <div style={{
+                    width:16, height:16, borderRadius:'50%',
+                    background: m.done ? '#d7df23' : 'transparent',
+                    border:`2px solid ${m.done ? '#d7df23' : 'rgba(244,241,236,0.2)'}`,
+                    marginTop:4,
+                    boxShadow: m.done ? '0 0 12px rgba(215,223,35,0.4)' : 'none',
+                    transition:'all 0.4s',
+                  }}/>
+                  {i < milestones.length-1 && <div style={{width:1, flex:1, background: m.done ? 'rgba(215,223,35,0.3)' : 'rgba(244,241,236,0.08)', minHeight:44, marginTop:4}}/>}
+                </div>
+                <div style={{paddingBottom: i < milestones.length-1 ? 32 : 0}}>
+                  <div style={{fontFamily:'Playfair Display', fontWeight:900, fontSize:26, color: m.done ? '#f4f1ec' : 'rgba(244,241,236,0.25)', marginBottom:2}}>{m.year}</div>
+                  <div style={{fontFamily:'Inter', fontSize:13, color: m.done ? 'rgba(244,241,236,0.65)' : 'rgba(244,241,236,0.25)', lineHeight:1.6}}>{m.label}</div>
+                  {!m.done && <span style={{fontFamily:'Inter', fontSize:10, fontWeight:700, letterSpacing:'0.1em', textTransform:'uppercase', color:'rgba(215,223,35,0.5)'}}>Goal</span>}
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className={`reveal reveal-delay-1${seen?' visible':''}`}>
+            <p style={{fontFamily:'Inter', fontSize:'clamp(15px,1.4vw,18px)', color:'rgba(244,241,236,0.55)', lineHeight:1.8, marginBottom:36}}>
+              We are just getting started. Our roadmap expands the network across every district, deepens skill-sharing infrastructure, and builds systems that outlast any single leader or generation.
+            </p>
+            <PhotoFragment
+              src="uploads/A_photorealistic_scene_202604191636.png"
+              alt="Mobile health camp in rural UP"
+              dark={true}
+              style={{width:'100%', height:380}}
+            />
+          </div>
+        </div>
+
+        {/* Lessons */}
+        <div style={{borderTop:'1px solid rgba(215,223,35,0.1)', paddingTop:80}}>
+          <div className={`reveal${seen?' visible':''}`} style={{fontFamily:'Inter', fontSize:10, fontWeight:700, letterSpacing:'0.2em', textTransform:'uppercase', color:'rgba(215,223,35,0.5)', marginBottom:40}}>Lessons from the Field</div>
+          <div style={{display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(240px,1fr))', gap:2}}>
+            {lessons.map((l, i) => (
+              <div key={i} className={`reveal${seen?' visible':''}`} style={{
+                padding:'40px 36px',
+                borderTop:'3px solid #d7df23',
+                background:'rgba(215,223,35,0.04)',
+                transitionDelay:`${0.1*i}s`,
+              }}>
+                <svg width="22" height="22" viewBox="0 0 22 22" style={{marginBottom:20}}>
+                  <circle cx="11" cy="11" r="10" stroke="#d7df23" strokeWidth="1.5" fill="none"/>
+                  <path d="M6 11l3.5 3.5L16 7" stroke="#d7df23" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+                </svg>
+                <h3 style={{fontFamily:'Space Grotesk', fontWeight:700, fontSize:17, color:'#f4f1ec', marginBottom:12, lineHeight:1.3}}>{l.title}</h3>
+                <p style={{fontFamily:'Inter', fontSize:13, color:'rgba(244,241,236,0.5)', lineHeight:1.7, margin:0}}>{l.body}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ── Join Section ────────────────────────────────────────────────────────────
+const UP_CITIES = ['Agra','Aligarh','Ayodhya','Azamgarh','Bareilly','Bulandshahr','Etawah','Firozabad','Ghaziabad','Gorakhpur','Hamirpur','Jhansi','Kanpur','Lakhimpur Kheri','Lucknow','Mathura','Mau','Meerut','Mirzapur','Moradabad','Muzaffarnagar','Noida','Prayagraj','Raebareli','Rampur','Saharanpur','Shahjahanpur','Sitapur','Sultanpur','Unnao','Varanasi'];
+const OCC_LIST = ['Student','Teacher / Educator','Healthcare Worker','Legal Professional','Farmer','Technician / Mechanic','IT / Digital Professional','Artist / Creative','Business / Entrepreneur','Government Employee','Social Worker','Other'];
+const STEPS = ['Personal Info','Occupation & Skills','Participation','Review & Consent'];
+
+function JoinSection() {
+  const ref = useRef();
+  const seen = useInView(ref, 0.1);
+  const [step, setStep] = useState(0);
+  const [submitted, setSubmitted] = useState(false);
+  const [errors, setErrors] = useState({});
+  const [form, setForm] = useState(() => { try{return JSON.parse(localStorage.getItem('syw_v2')||'{}');}catch{return {};} });
+
+  const upd = (k, v) => { const n={...form,[k]:v}; setForm(n); try{localStorage.setItem('syw_v2',JSON.stringify(n));}catch{} };
+
+  const validate = () => {
+    const e = {};
+    if(step===0){
+      if(!form.name?.trim()) e.name='Full name required';
+      if(!form.email?.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) e.email='Valid email required';
+      if(!form.phone?.match(/^[6-9]\d{9}$/)) e.phone='Valid 10-digit mobile number';
+      if(!form.city) e.city='Please select a city';
+      if(!form.age) e.age='Please select age group';
+    }
+    if(step===1){ if(!form.occupation) e.occupation='Please select occupation'; }
+    if(step===3){ if(!form.consent) e.consent='Consent required to continue'; }
+    setErrors(e);
+    return Object.keys(e).length===0;
+  };
+
+  const fieldStyle = (key) => ({
+    width:'100%', padding:'12px 16px',
+    fontFamily:'Inter', fontSize:14,
+    border:`1.5px solid ${errors[key]?'#ef4444':'rgba(244,241,236,0.15)'}`,
+    borderRadius:2, background:'rgba(255,255,255,0.06)', color:'#f4f1ec',
+    outline:'none', boxSizing:'border-box',
+  });
+
+  const inp = (label, key, type='text', ph='', req=false) => (
+    <div style={{marginBottom:20}}>
+      <label style={{display:'block', fontFamily:'Inter', fontSize:11, fontWeight:700, color:'rgba(244,241,236,0.5)', marginBottom:8, letterSpacing:'0.1em', textTransform:'uppercase'}}>
+        {label}{req && <span style={{color:'#d7df23'}}> *</span>}
+      </label>
+      <input type={type} value={form[key]||''} placeholder={ph}
+        onChange={e=>{upd(key,e.target.value); if(errors[key])setErrors(p=>{const n={...p};delete n[key];return n;});}}
+        style={fieldStyle(key)}
+        onFocus={e=>e.target.style.borderColor='#d7df23'}
+        onBlur={e=>e.target.style.borderColor=errors[key]?'#ef4444':'rgba(244,241,236,0.15)'}
+        aria-required={req}
+      />
+      {errors[key] && <p style={{fontFamily:'Inter', fontSize:11, color:'#ef4444', marginTop:4}}>{errors[key]}</p>}
+    </div>
+  );
+
+  const sel = (label, key, opts, req=false) => (
+    <div style={{marginBottom:20}}>
+      <label style={{display:'block', fontFamily:'Inter', fontSize:11, fontWeight:700, color:'rgba(244,241,236,0.5)', marginBottom:8, letterSpacing:'0.1em', textTransform:'uppercase'}}>
+        {label}{req && <span style={{color:'#d7df23'}}> *</span>}
+      </label>
+      <select value={form[key]||''} onChange={e=>{upd(key,e.target.value); if(errors[key])setErrors(p=>{const n={...p};delete n[key];return n;});}}
+        style={{...fieldStyle(key), appearance:'none', backgroundImage:`url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23d7df23' stroke-width='1.5' fill='none'/%3E%3C/svg%3E")`, backgroundRepeat:'no-repeat', backgroundPosition:'right 14px center', color: form[key] ? '#f4f1ec' : 'rgba(244,241,236,0.3)'}}
+        aria-required={req}
+        onFocus={e=>e.target.style.borderColor='#d7df23'}
+        onBlur={e=>e.target.style.borderColor=errors[key]?'#ef4444':'rgba(244,241,236,0.15)'}
+      >
+        <option value="" style={{background:'#212224'}}>Select...</option>
+        {opts.map(o=><option key={o} value={o} style={{background:'#212224'}}>{o}</option>)}
+      </select>
+      {errors[key] && <p style={{fontFamily:'Inter', fontSize:11, color:'#ef4444', marginTop:4}}>{errors[key]}</p>}
+    </div>
+  );
+
+  return (
+    <section id="join" ref={ref} style={{background:'#1a1918', padding:'100px 0'}}>
+      <div style={{maxWidth:1200, margin:'0 auto', padding:'0 80px'}}>
+        <div style={{display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(300px,1fr))', gap:80, alignItems:'start'}}>
+
+          {/* Left */}
+          <div className={`reveal${seen?' visible':''}`}>
+            <div style={{fontFamily:'Inter', fontSize:11, fontWeight:700, letterSpacing:'0.2em', textTransform:'uppercase', color:'#d7df23', marginBottom:20}}>Join the Network</div>
+            <h2 style={{fontFamily:'Playfair Display', fontWeight:900, fontSize:'clamp(36px,5vw,60px)', color:'#f4f1ec', lineHeight:1.1, letterSpacing:'-0.02em', marginBottom:24}}>Become a<br/><em style={{fontStyle:'italic'}}>City Member</em></h2>
+            <p style={{fontFamily:'Inter', fontSize:16, color:'rgba(244,241,236,0.55)', lineHeight:1.8, marginBottom:48}}>Join our network of youth leaders creating change across Uttar Pradesh. Share your skills, learn from others, and make a lasting difference.</p>
+            {['Connect with skilled professionals across UP','Access peer support for your own challenges','Lead projects that matter in your city','Build your network of change-makers','Create lasting community impact'].map((b, i) => (
+              <div key={i} style={{display:'flex', alignItems:'flex-start', gap:14, marginBottom:16}}>
+                <div style={{width:6, height:6, background:'#d7df23', borderRadius:'50%', flexShrink:0, marginTop:7}}/>
+                <span style={{fontFamily:'Inter', fontSize:14, color:'rgba(244,241,236,0.65)', lineHeight:1.6}}>{b}</span>
+              </div>
+            ))}
+          </div>
+
+          {/* Form */}
+          <div className={`reveal reveal-delay-1${seen?' visible':''}`} style={{background:'#212224', padding:44, border:'1px solid rgba(215,223,35,0.1)'}}>
+            {submitted ? (
+              <div style={{textAlign:'center', padding:'40px 0'}}>
+                <div style={{width:60, height:60, background:'rgba(215,223,35,0.1)', borderRadius:'50%', display:'flex', alignItems:'center', justifyContent:'center', margin:'0 auto 20px'}}>
+                  <svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="12" fill="#d7df23"/><path d="M7 13l4 4L19 8" stroke="#1a1918" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg>
+                </div>
+                <h3 style={{fontFamily:'Playfair Display', fontWeight:700, fontSize:24, color:'#f4f1ec', marginBottom:12}}>Application Submitted!</h3>
+                <p style={{fontFamily:'Inter', fontSize:14, color:'rgba(244,241,236,0.55)', lineHeight:1.7}}>Thank you for joining the Social Youth Wing network. We will review your application and reach out within 48 hours.</p>
+              </div>
+            ) : (
+              <>
+                {/* Progress */}
+                <div style={{marginBottom:32}}>
+                  <div style={{height:2, background:'rgba(244,241,236,0.08)', marginBottom:12, overflow:'hidden'}}>
+                    <div style={{height:'100%', background:'#d7df23', width:`${((step+1)/STEPS.length)*100}%`, transition:'width 0.4s ease'}}/>
+                  </div>
+                  <div style={{display:'flex', justifyContent:'space-between'}}>
+                    {STEPS.map((s, i) => (
+                      <span key={i} style={{fontFamily:'Inter', fontSize:9, fontWeight:i===step?700:400, letterSpacing:'0.1em', textTransform:'uppercase', color: i===step?'#d7df23':i<step?'rgba(215,223,35,0.4)':'rgba(244,241,236,0.2)'}}>{i+1}</span>
+                    ))}
+                  </div>
+                  <div style={{fontFamily:'Inter', fontSize:11, fontWeight:600, color:'rgba(244,241,236,0.4)', marginTop:8}}>{STEPS[step]}</div>
+                </div>
+
+                {step===0 && <div>{inp('Full Name','name','text','Your full name',true)}{inp('Email Address','email','email','your@email.com',true)}{inp('Mobile Number','phone','tel','10-digit number',true)}{sel('City & District','city',UP_CITIES,true)}{sel('Age Group','age',['18-24','25-30','31-35','36+'],true)}</div>}
+
+                {step===1 && <div>{sel('Primary Occupation','occupation',OCC_LIST,true)}<div style={{marginBottom:20}}><label style={{display:'block',fontFamily:'Inter',fontSize:11,fontWeight:700,color:'rgba(244,241,236,0.5)',marginBottom:8,letterSpacing:'0.1em',textTransform:'uppercase'}}>Specific Skills</label><textarea value={form.skills||''} onChange={e=>upd('skills',e.target.value)} placeholder="e.g. First-aid, Web design, Organic farming..." rows={3} style={{width:'100%',padding:'11px 14px',fontFamily:'Inter',fontSize:14,border:'1.5px solid rgba(244,241,236,0.15)',background:'rgba(255,255,255,0.06)',color:'#f4f1ec',borderRadius:2,resize:'vertical',outline:'none',boxSizing:'border-box'}} onFocus={e=>e.target.style.borderColor='#d7df23'} onBlur={e=>e.target.style.borderColor='rgba(244,241,236,0.15)'}/></div>{sel('Years of Experience','experience',['0-2 years','3-5 years','6-10 years','10+ years'])}</div>}
+
+                {step===2 && <div>
+                  <div style={{marginBottom:24}}>
+                    <div style={{fontFamily:'Inter',fontSize:11,fontWeight:700,color:'rgba(244,241,236,0.5)',marginBottom:12,letterSpacing:'0.1em',textTransform:'uppercase'}}>Willingness to Share Skills</div>
+                    {['Yes, I can offer 5+ hours/month','Yes, I can offer 2-4 hours/month','Yes, but only for emergencies','Prefer to receive support only'].map(o=>(
+                      <label key={o} style={{display:'flex',alignItems:'center',gap:12,marginBottom:10,cursor:'pointer'}}>
+                        <input type="radio" name="avail" value={o} checked={form.availability===o} onChange={()=>upd('availability',o)} style={{accentColor:'#d7df23',width:14,height:14}}/>
+                        <span style={{fontFamily:'Inter',fontSize:13,color:'rgba(244,241,236,0.65)'}}>{o}</span>
+                      </label>
+                    ))}
+                  </div>
+                  <div>
+                    <div style={{fontFamily:'Inter',fontSize:11,fontWeight:700,color:'rgba(244,241,236,0.5)',marginBottom:12,letterSpacing:'0.1em',textTransform:'uppercase'}}>Areas Where I Need Support</div>
+                    {['Career Guidance','Legal Advice','Health Consultation','Technical Help','Educational Resources','Business Mentorship'].map(o=>(
+                      <label key={o} style={{display:'flex',alignItems:'center',gap:12,marginBottom:10,cursor:'pointer'}}>
+                        <input type="checkbox" checked={(form.needs||[]).includes(o)} onChange={e=>{const c=form.needs||[];upd('needs',e.target.checked?[...c,o]:c.filter(x=>x!==o));}} style={{accentColor:'#d7df23',width:14,height:14}}/>
+                        <span style={{fontFamily:'Inter',fontSize:13,color:'rgba(244,241,236,0.65)'}}>{o}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>}
+
+                {step===3 && <div>
+                  <div style={{background:'rgba(255,255,255,0.04)',border:'1px solid rgba(244,241,236,0.08)',padding:16,marginBottom:20}}>
+                    {[['Name',form.name],['Email',form.email],['City',form.city],['Occupation',form.occupation]].map(([k,v])=>v&&(
+                      <div key={k} style={{display:'flex',justifyContent:'space-between',padding:'7px 0',borderBottom:'1px solid rgba(244,241,236,0.06)',fontFamily:'Inter',fontSize:13}}>
+                        <span style={{color:'rgba(244,241,236,0.4)'}}>{k}</span><span style={{color:'#f4f1ec',fontWeight:500}}>{v}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <label style={{display:'flex',alignItems:'flex-start',gap:10,marginBottom:14,cursor:'pointer'}}>
+                    <input type="checkbox" checked={!!form.consent} onChange={e=>{upd('consent',e.target.checked);if(errors.consent)setErrors(p=>{const n={...p};delete n.consent;return n;});}} style={{accentColor:'#d7df23',width:14,height:14,marginTop:3,flexShrink:0}} aria-required="true"/>
+                    <span style={{fontFamily:'Inter',fontSize:12,color:'rgba(244,241,236,0.55)',lineHeight:1.6}}>I agree to share my occupation and skills internally with verified foundation members. My personal contact details remain confidential unless I explicitly permit sharing.</span>
+                  </label>
+                  {errors.consent && <p style={{fontFamily:'Inter',fontSize:11,color:'#ef4444',marginBottom:12}}>{errors.consent}</p>}
+                  <label style={{display:'flex',alignItems:'flex-start',gap:10,cursor:'pointer'}}>
+                    <input type="checkbox" checked={!!form.updates} onChange={e=>upd('updates',e.target.checked)} style={{accentColor:'#d7df23',width:14,height:14,marginTop:3,flexShrink:0}}/>
+                    <span style={{fontFamily:'Inter',fontSize:12,color:'rgba(244,241,236,0.55)',lineHeight:1.6}}>I want to receive updates about foundation activities and opportunities.</span>
+                  </label>
+                </div>}
+
+                <div style={{display:'flex',gap:10,marginTop:28}}>
+                  {step>0 && <button onClick={()=>setStep(s=>s-1)} style={{flex:1,padding:'14px 16px',background:'transparent',border:'1.5px solid rgba(244,241,236,0.15)',fontFamily:'Inter',fontSize:12,fontWeight:700,letterSpacing:'0.1em',textTransform:'uppercase',color:'rgba(244,241,236,0.5)',cursor:'pointer',transition:'all 0.2s'}} onMouseEnter={e=>{e.currentTarget.style.borderColor='rgba(244,241,236,0.4)';e.currentTarget.style.color='#f4f1ec';}} onMouseLeave={e=>{e.currentTarget.style.borderColor='rgba(244,241,236,0.15)';e.currentTarget.style.color='rgba(244,241,236,0.5)';}}>Back</button>}
+                  <button onClick={()=>{if(validate()){if(step<3)setStep(s=>s+1);else{setSubmitted(true);localStorage.removeItem('syw_v2');}}}} style={{flex:2,padding:'14px 16px',background:'#d7df23',border:'none',fontFamily:'Inter',fontSize:12,fontWeight:700,letterSpacing:'0.1em',textTransform:'uppercase',color:'#1a1918',cursor:'pointer',transition:'all 0.2s'}} onMouseEnter={e=>{e.currentTarget.style.background='#c8d320';e.currentTarget.style.transform='translateY(-1px)';}} onMouseLeave={e=>{e.currentTarget.style.background='#d7df23';e.currentTarget.style.transform='translateY(0)';}}>{step<3?'Continue →':'Submit Application'}</button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ── Footer ──────────────────────────────────────────────────────────────────
+function Footer() {
+  return (
+    <footer style={{background:'#111110', padding:'64px 0 0'}}>
+      <div style={{maxWidth:1200, margin:'0 auto', padding:'0 80px'}}>
+        <div style={{display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(180px,1fr))', gap:48, paddingBottom:56}}>
+          <div>
+            <div style={{fontFamily:'Playfair Display', fontWeight:700, fontSize:16, color:'#f4f1ec', marginBottom:16, letterSpacing:'-0.01em'}}>Social Youth Wing</div>
+            <p style={{fontFamily:'Inter', fontSize:13, color:'rgba(244,241,236,0.35)', lineHeight:1.7, marginBottom:12}}>Empowering Uttar Pradesh, One City at a Time.</p>
+            <div style={{fontFamily:'Inter', fontSize:11, color:'rgba(244,241,236,0.2)', lineHeight:1.8}}>Reg. No: NGO/UP/2026/XXXX</div>
+          </div>
+          <div>
+            <h4 style={{fontFamily:'Inter', fontWeight:700, fontSize:10, letterSpacing:'0.2em', textTransform:'uppercase', color:'rgba(244,241,236,0.25)', marginBottom:20}}>Navigate</h4>
+            {[['Achievements','#s01'],['Skill-Sharing','#s02'],['Vision','#s03'],['Join Us','#join']].map(([l,h])=>(
+              <a key={l} href={h} onClick={e=>{e.preventDefault();window.smoothTo(h);}} style={{display:'block',fontFamily:'Inter',fontSize:13,color:'rgba(244,241,236,0.45)',textDecoration:'none',marginBottom:10,transition:'color 0.2s'}} onMouseEnter={e=>e.target.style.color='#d7df23'} onMouseLeave={e=>e.target.style.color='rgba(244,241,236,0.45)'}>{l}</a>
+            ))}
+          </div>
+          <div>
+            <h4 style={{fontFamily:'Inter', fontWeight:700, fontSize:10, letterSpacing:'0.2em', textTransform:'uppercase', color:'rgba(244,241,236,0.25)', marginBottom:20}}>Contact</h4>
+            <div style={{fontFamily:'Inter', fontSize:13, color:'rgba(244,241,236,0.45)', lineHeight:2.2}}>
+              <div>info@socialyouthwing.org</div><div>+91-XXXXXXXXXX</div><div>Uttar Pradesh, India</div>
+            </div>
+          </div>
+          <div>
+            <h4 style={{fontFamily:'Inter', fontWeight:700, fontSize:10, letterSpacing:'0.2em', textTransform:'uppercase', color:'rgba(244,241,236,0.25)', marginBottom:20}}>Stay Updated</h4>
+            <div style={{display:'flex', gap:0}}>
+              <input type="email" placeholder="your@email.com" style={{flex:1,padding:'10px 14px',fontFamily:'Inter',fontSize:12,background:'rgba(244,241,236,0.06)',border:'1px solid rgba(244,241,236,0.1)',borderRight:'none',color:'#f4f1ec',outline:'none'}} onFocus={e=>e.target.style.borderColor='#d7df23'} onBlur={e=>e.target.style.borderColor='rgba(244,241,236,0.1)'}/>
+              <button style={{padding:'10px 18px',background:'#d7df23',border:'none',color:'#1a1918',fontFamily:'Inter',fontSize:12,fontWeight:700,cursor:'pointer',letterSpacing:'0.05em'}}>Go</button>
+            </div>
+            <p style={{fontFamily:'Inter',fontSize:11,color:'rgba(244,241,236,0.2)',marginTop:8}}>Unsubscribe anytime.</p>
+          </div>
+        </div>
+        <div style={{borderTop:'1px solid rgba(244,241,236,0.06)',padding:'20px 0',display:'flex',flexWrap:'wrap',justifyContent:'space-between',alignItems:'center',gap:12}}>
+          <span style={{fontFamily:'Inter',fontSize:11,color:'rgba(244,241,236,0.2)'}}>© 2026 Social Youth Wing Foundation. All rights reserved.</span>
+          <div style={{display:'flex',gap:8}}>
+            {['Registered NGO','DPDP Act Compliant','Secure Site'].map(b=>(
+              <span key={b} style={{fontFamily:'Inter',fontSize:9,fontWeight:700,letterSpacing:'0.08em',textTransform:'uppercase',color:'rgba(244,241,236,0.2)',padding:'3px 10px',border:'1px solid rgba(244,241,236,0.08)'}}>{b}</span>
+            ))}
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+// ── App ─────────────────────────────────────────────────────────────────────
+function App() {
+  return (
+    <div>
+      <main>
+        <Hero />
+        <StatsBar />
+        <TornDark from="#d7df23" to="#212224" />
+        <Section01 />
+        <TornLight from="#212224" to="#f4f1ec" />
+        <Section02 />
+        <TornDark from="#f4f1ec" to="#212224" />
+        <Section03 />
+        <div style={{background:'#212224', height:2, opacity:0.3}}/>
+        <JoinSection />
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+
+<!-- Scroll behavior -->
+<script>
+(function() {
+  const sections = [
+    {id:'hero', dot:0},
+    {id:'s01', dot:1},
+    {id:'s02', dot:2},
+    {id:'s03', dot:3},
+    {id:'join', dot:4},
+  ];
+  const dots = document.querySelectorAll('.pn-dot');
+
+  // Reveal observer
+  const revealObs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if(e.isIntersecting) { e.target.classList.add('visible'); revealObs.unobserve(e.target); } });
+  }, {threshold:0.12});
+  document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+
+  // Topbar + progress nav
+  const update = () => {
+    const scrollY = window.scrollY;
+    const tb = document.getElementById('topbar');
+    const logo = document.getElementById('tb-logo');
+    const cta = document.getElementById('tb-cta');
+
+    // Determine which section is in view
+    let currentIdx = 0;
+    sections.forEach((s, i) => {
+      const el = document.getElementById(s.id);
+      if(!el) return;
+      const rect = el.getBoundingClientRect();
+      if(rect.top < window.innerHeight * 0.5) currentIdx = i;
+    });
+
+    // Light sections: s02
+    const isLight = currentIdx === 2;
+    if(isLight) {
+      tb.className = 'light';
+      if(logo) { logo.style.color = '#1a1918'; }
+      if(cta) { cta.style.color = '#1a1918'; cta.style.borderColor = '#1a1918'; }
+    } else {
+      tb.className = 'dark';
+      if(logo) { logo.style.color = '#f4f1ec'; }
+      if(cta) { cta.style.color = '#d7df23'; cta.style.borderColor = '#d7df23'; }
+    }
+
+    // Update dots
+    dots.forEach((d, i) => d.classList.toggle('active', i === currentIdx));
+  };
+
+  window.addEventListener('scroll', update, {passive:true});
+  window.addEventListener('resize', update);
+  update();
+})();
+</script>
+
+</body>
+</html>
